@@ -45,3 +45,6 @@ export const monthKey = (d) => {
 export const datesOverlap = (aStart, aEnd, bStart, bEnd) => {
   return new Date(aStart) < new Date(bEnd) && new Date(bStart) < new Date(aEnd);
 };
+
+// Pluralization française : 0/1 → singulier, ≥2 → pluriel (s par défaut, ou forme irrégulière).
+export const pl = (n, s, p) => `${n} ${n === 1 || n === 0 ? s : (p || s + 's')}`;

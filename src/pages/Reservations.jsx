@@ -5,8 +5,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { addDoc, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
-import { reservationsCol, reservationDoc, roomsCol, roomDoc, invoicesCol } from '../firestore/paths.js';
-import { fmtDate, fmtAr, nightsBetween, today, addDays, datesOverlap } from '../utils/format.js';
+import { reservationsCol, reservationDoc, roomsCol, roomDoc, invoicesCol, paymentsCol } from '../firestore/paths.js';
+import { fmtDate, fmtAr, nightsBetween, today, addDays, datesOverlap, pl } from '../utils/format.js';
 import { reservationPdf } from '../utils/pdf.js';
 import Modal from '../components/Modal.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
@@ -14,16 +14,16 @@ import { useConfirm } from '../components/ConfirmDialog.jsx';
 import { Plus, LogIn, LogOut, Trash2, Zap, FileText, Ban } from 'lucide-react';
 
 const STATUSES = {
-  confirmed:   { label: 'Confirmée', color: 'text-dusk-600', dot: 'bg-dusk-500' },
-  checked_in:  { label: 'En séjour', color: 'text-lamp-600', dot: 'bg-lamp-500' },
-  checked_out: { label: 'Partie',    color: 'text-ink-400',  dot: 'bg-ink-300' },
-  cancelled:   { label: 'Annulée',   color: 'text-ink-400',  dot: 'bg-ink-200' },
-  no_show:     { label: 'No-show',   color: 'text-red-600',  dot: 'bg-red-500' }
+  confirmed:   { label: 'Confirmée', color: 'text-dusk-600',    dot: 'bg-dusk-500' },
+  checked_in:  { label: 'En séjour', color: 'text-emerald-600', dot: 'bg-emerald-500' },
+  checked_out: { label: 'Partie',    color: 'text-ink-400',     dot: 'bg-ink-300' },
+  cancelled:   { label: 'Annulée',   color: 'text-ink-400',     dot: 'bg-ink-200' },
+  no_show:     { label: 'No-show',   color: 'text-red-600',     dot: 'bg-red-500' }
 };
 
 const blankForm = () => {
   const t = today();
-  return { guestName: '', guestPhone: '', roomId: '', checkIn: t, checkOut: addDays(t, 1), notes: '', deposit: 0 };
+  return { guestName: '', guestPhone: '', roomId: '', checkIn: t, checkOut: addDays(t, 1), notes: '', deposit: 0, depositMethod: 'especes' };
 };
 
 export default function Reservations({ openInvoice }) {
@@ -57,11 +57,14 @@ export default function Reservations({ openInvoice }) {
     }
     const price = room.pricePerNight || 0;
     const resaRef = doc(reservationsCol());
+    const depositAmt = Number(form.deposit) || 0;
+    const depositMethod = form.depositMethod || 'especes';
     const base = {
       guestName: form.guestName, guestPhone: form.guestPhone, roomId: form.roomId,
       checkIn: form.checkIn, checkOut: form.checkOut, notes: form.notes,
       pricePerNight: price, nights, totalRooms: price * nights,
-      deposit: Number(form.deposit) || 0,
+      deposit: depositAmt,
+      depositMethod: depositAmt > 0 ? depositMethod : null,
       status: walkin ? 'checked_in' : 'confirmed',
       createdAt: Date.now()
     };
@@ -69,10 +72,14 @@ export default function Reservations({ openInvoice }) {
       const invRef = doc(invoicesCol());
       setDoc(invRef, {
         reservationId: resaRef.id, guestName: form.guestName, roomId: room.id,
-        status: 'open', deposit: base.deposit, total: 0, createdAt: Date.now()
+        status: 'open', deposit: depositAmt, total: 0, createdAt: Date.now()
       });
       setDoc(resaRef, { ...base, invoiceId: invRef.id, checkedInAt: Date.now() });
       updateDoc(roomDoc(room.id), { status: 'occupied' });
+      // Acompte encaissé au walk-in = paiement enregistré tout de suite (source: acompte)
+      if (depositAmt > 0) {
+        addDoc(paymentsCol(), { invoiceId: invRef.id, amount: depositAmt, method: depositMethod, source: 'acompte', createdAt: Date.now(), guestName: form.guestName });
+      }
     } else {
       setDoc(resaRef, base);
     }
@@ -88,6 +95,10 @@ export default function Reservations({ openInvoice }) {
     });
     updateDoc(reservationDoc(r.id), { status: 'checked_in', checkedInAt: Date.now(), invoiceId: invRef.id });
     if (r.roomId) updateDoc(roomDoc(r.roomId), { status: 'occupied' });
+    // Acompte encaissé à l'arrivée : paiement enregistré (sinon Dashboard CA manque l'acompte)
+    if (r.deposit > 0) {
+      addDoc(paymentsCol(), { invoiceId: invRef.id, amount: r.deposit, method: r.depositMethod || 'especes', source: 'acompte', createdAt: Date.now(), guestName: r.guestName });
+    }
     toast.success(`Check-in : ${r.guestName}`);
   };
 
@@ -123,7 +134,7 @@ export default function Reservations({ openInvoice }) {
             <option value="active">Actives</option>
             <option value="all">Toutes</option>
           </select>
-          <button onClick={() => { setForm(blankForm()); setWalkinOpen(true); }} className="btn-ghost text-lamp-600"><Zap size={16} />Walk-in</button>
+          <button onClick={() => { setForm(blankForm()); setWalkinOpen(true); }} className="btn-ghost text-emerald-600"><Zap size={16} />Walk-in</button>
           <button onClick={() => { setForm(blankForm()); setOpen(true); }} className="btn-primary"><Plus size={16} />Nouvelle</button>
         </div>
       </div>
@@ -138,7 +149,7 @@ export default function Reservations({ openInvoice }) {
                 <div>
                   <div className="font-semibold text-lg">{r.guestName}</div>
                   <div className="text-sm text-ink-500 dark:text-ink-300">{r.guestPhone}</div>
-                  <div className="text-sm mt-1">Chambre {room?.number || '?'} · {fmtDate(r.checkIn)} → {fmtDate(r.checkOut)} ({r.nights}n)</div>
+                  <div className="text-sm mt-1">Chambre {room?.number || '?'} · {fmtDate(r.checkIn)} → {fmtDate(r.checkOut)} ({pl(r.nights, 'nuit')})</div>
                   <div className="text-sm font-medium mt-1">{fmtAr(r.totalRooms)}{r.deposit > 0 && <span className="text-xs text-ink-500 dark:text-ink-300 ml-2">acompte {fmtAr(r.deposit)}</span>}</div>
                 </div>
                 <div className="flex flex-col items-end gap-2">
@@ -205,9 +216,20 @@ function ResaForm({ title, open, setOpen, form, setForm, rooms, roomsById, submi
             <input type="date" className="input" value={form.checkOut} onChange={(e) => setForm({ ...form, checkOut: e.target.value })} required />
           </div>
         </div>
-        <div>
-          <label className="label">Acompte (Ar) — optionnel</label>
-          <input type="number" min="0" className="input" value={form.deposit} onChange={(e) => setForm({ ...form, deposit: e.target.value })} />
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label">Acompte (Ar) — optionnel</label>
+            <input type="number" min="0" className="input" value={form.deposit} onChange={(e) => setForm({ ...form, deposit: e.target.value })} />
+          </div>
+          <div>
+            <label className="label">Moyen acompte</label>
+            <select className="input" value={form.depositMethod || 'especes'} onChange={(e) => setForm({ ...form, depositMethod: e.target.value })} disabled={!Number(form.deposit)}>
+              <option value="especes">Espèces</option>
+              <option value="mvola">MVola</option>
+              <option value="orange">Orange</option>
+              <option value="cb">CB</option>
+            </select>
+          </div>
         </div>
         <div>
           <label className="label">Notes</label>
@@ -215,7 +237,7 @@ function ResaForm({ title, open, setOpen, form, setForm, rooms, roomsById, submi
         </div>
         {nights > 0 && room && (
           <div className="bg-paper-100/60 dark:bg-ink-800/60 rounded p-2 text-sm">
-            {nights} nuit(s) × {fmtAr(room.pricePerNight)} = <strong>{fmtAr(total)}</strong>
+            {pl(nights, 'nuit')} × {fmtAr(room.pricePerNight)} = <strong>{fmtAr(total)}</strong>
           </div>
         )}
         <button type="submit" className="btn-primary w-full">{submitLabel}</button>

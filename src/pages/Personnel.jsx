@@ -26,16 +26,30 @@ export default function Personnel() {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h1 className="display text-2xl md:text-3xl font-medium text-ink-900 dark:text-paper-50">Personnel</h1>
-        <div className="flex gap-1 bg-paper-200/60 dark:bg-ink-700 p-1 rounded-lg">
-          <button onClick={() => setTab('employees')} className={`px-3 py-1 rounded ${tab === 'employees' ? 'bg-white shadow' : ''}`}>Employés</button>
-          <button onClick={() => setTab('attendance')} className={`px-3 py-1 rounded ${tab === 'attendance' ? 'bg-white shadow' : ''}`}>Présences</button>
-          <button onClick={() => setTab('payroll')} className={`px-3 py-1 rounded ${tab === 'payroll' ? 'bg-white shadow' : ''}`}>Paie</button>
+        <div className="flex gap-1 bg-paper-200/60 dark:bg-ink-700 p-1 rounded-lg" role="tablist" aria-label="Sections personnel">
+          <TabBtn active={tab === 'employees'} onClick={() => setTab('employees')}>Employés</TabBtn>
+          <TabBtn active={tab === 'attendance'} onClick={() => setTab('attendance')}>Présences</TabBtn>
+          <TabBtn active={tab === 'payroll'} onClick={() => setTab('payroll')}>Paie</TabBtn>
         </div>
       </div>
       {tab === 'employees' && <EmployeesTab emps={emps} />}
       {tab === 'attendance' && <AttendanceTab emps={emps} atts={atts} />}
       {tab === 'payroll' && <PayrollTab emps={emps} atts={atts} />}
     </div>
+  );
+}
+
+function TabBtn({ active, onClick, children }) {
+  return (
+    <button
+      onClick={onClick}
+      role="tab"
+      aria-selected={active}
+      className={`px-3 py-1 rounded text-sm transition-colors ${active
+        ? 'bg-paper-50 dark:bg-ink-800 text-ink-900 dark:text-paper-50 font-medium'
+        : 'text-ink-500 dark:text-ink-300 hover:text-ink-900 dark:hover:text-paper-50'}`}>
+      {children}
+    </button>
   );
 }
 
@@ -185,7 +199,7 @@ function PayrollTab({ emps, atts }) {
                 <td className="text-red-700">{absent}</td>
                 <td>{fmtAr(em.baseSalary || 0)}</td>
                 <td>{fmtAr(advance)}</td>
-                <td className="font-semibold text-brand-700">{fmtAr(solde)}</td>
+                <td className="font-semibold text-emerald-700 dark:text-emerald-300">{fmtAr(solde)}</td>
                 <td className="text-right">
                   <button onClick={() => setAdvanceOpen(em)} className="btn-ghost text-sm">Avance</button>
                 </td>

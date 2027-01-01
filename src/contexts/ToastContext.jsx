@@ -7,10 +7,10 @@ import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react'
 const ToastCtx = createContext(null);
 
 const TYPES = {
-  success: { icon: CheckCircle2, iconCls: 'text-sage-600' },
-  error:   { icon: AlertCircle,  iconCls: 'text-red-600' },
-  info:    { icon: Info,         iconCls: 'text-dusk-500' },
-  warning: { icon: AlertTriangle, iconCls: 'text-lamp-600' }
+  success: { icon: CheckCircle2,  iconCls: 'text-sage-600 dark:text-sage-300' },
+  error:   { icon: AlertCircle,   iconCls: 'text-red-600 dark:text-red-400' },
+  info:    { icon: Info,          iconCls: 'text-dusk-500 dark:text-dusk-300' },
+  warning: { icon: AlertTriangle, iconCls: 'text-emerald-600 dark:text-emerald-300' }
 };
 
 export function ToastProvider({ children }) {

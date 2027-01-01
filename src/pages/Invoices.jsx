@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { addDoc, deleteDoc, doc, onSnapshot, query, updateDoc, where } from 'firebase/firestore';
 import { db, HOTEL_ID } from '../firebase.js';
 import { invoicesCol, invoiceDoc, invoiceLinesCol, reservationDoc, reservationsCol, roomDoc, ordersCol, paymentsCol } from '../firestore/paths.js';
-import { fmtAr, fmtDate, nightsBetween, today } from '../utils/format.js';
+import { fmtAr, fmtDate, nightsBetween, today, pl } from '../utils/format.js';
 import { invoicePdf } from '../utils/pdf.js';
 import Modal from '../components/Modal.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
@@ -51,7 +51,7 @@ export default function Invoices({ pendingInvoiceId, clearPendingInvoice }) {
               </div>
               <div className="text-right">
                 <div className="font-bold">{fmtAr(inv.total || 0)}</div>
-                <span className={`text-xs ${inv.status === 'paid' ? 'text-sage-600' : 'text-lamp-600'}`}>
+                <span className={`text-xs ${inv.status === 'paid' ? 'text-sage-600' : 'text-emerald-600'}`}>
                   {inv.status === 'paid' ? 'Payée' : 'Ouverte'}
                 </span>
               </div>
@@ -130,7 +130,7 @@ function InvoiceDetail({ invoice, onClose }) {
     if (newNights < 1) return toast.error('Départ impossible avant la date d\'arrivée.');
     const ok = await confirm({
       title: 'Ajuster à aujourd\'hui',
-      message: `Le client part plus tôt. Nuits facturées : ${resa.nights} → ${newNights}. Le séjour sera recalculé.`,
+      message: `Le client part plus tôt. ${pl(resa.nights, 'nuit')} facturée${resa.nights > 1 ? 's' : ''} → ${pl(newNights, 'nuit')}. Le séjour sera recalculé.`,
       confirmLabel: 'Ajuster'
     });
     if (!ok) return;
@@ -138,7 +138,7 @@ function InvoiceDetail({ invoice, onClose }) {
     updateDoc(reservationDoc(resa.id), {
       checkOut: t, nights: newNights, totalRooms: newTotalRooms, earlyCheckout: true
     });
-    toast.info(`Séjour ajusté : ${newNights} nuit(s).`);
+    toast.info(`Séjour ajusté : ${pl(newNights, 'nuit')}.`);
   };
 
   const downloadPdf = () => invoicePdf(invoice, resa, lines, orders, resa?.roomId ? '—' : '', deposit);
@@ -153,17 +153,17 @@ function InvoiceDetail({ invoice, onClose }) {
           <section>
             <div className="text-xs uppercase text-ink-500 dark:text-ink-300 font-medium mb-1">Séjour</div>
             <div className="flex justify-between text-sm">
-              <span>{resa.nights} nuit(s) × {fmtAr(resa.pricePerNight)}</span>
+              <span>{pl(resa.nights, 'nuit')} × {fmtAr(resa.pricePerNight)}</span>
               <span className="font-semibold">{fmtAr(roomTotal)}</span>
             </div>
             <div className="text-xs text-ink-500 dark:text-ink-300 mt-1">
               {fmtDate(resa.checkIn)} → {fmtDate(resa.checkOut)}
-              {resa.earlyCheckout && <span className="ml-2 text-lamp-600">· départ anticipé</span>}
+              {resa.earlyCheckout && <span className="ml-2 text-emerald-600">· départ anticipé</span>}
             </div>
             {showEarlyOption && (
               <button
                 onClick={applyEarlyCheckout}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs text-lamp-600 hover:text-lamp-700">
+                className="mt-2 inline-flex items-center gap-1.5 text-xs text-emerald-600 hover:text-emerald-700">
                 <CalendarX size={13} strokeWidth={1.75} />
                 Client part aujourd'hui — recalculer les nuits
               </button>
@@ -186,7 +186,7 @@ function InvoiceDetail({ invoice, onClose }) {
         <section>
           <div className="flex items-center justify-between mb-1">
             <div className="text-xs uppercase text-ink-500 dark:text-ink-300 font-medium">Extras</div>
-            {invoice.status !== 'paid' && <button onClick={() => setAddOpen(true)} className="text-brand-600 text-sm flex items-center gap-1"><Plus size={14} />Ajouter</button>}
+            {invoice.status !== 'paid' && <button onClick={() => setAddOpen(true)} className="text-emerald-600 text-sm flex items-center gap-1"><Plus size={14} />Ajouter</button>}
           </div>
           {lines.length === 0 && <div className="text-sm text-ink-400 dark:text-ink-500">Aucun extra</div>}
           {lines.map((l) => (
@@ -203,7 +203,7 @@ function InvoiceDetail({ invoice, onClose }) {
           {deposit > 0 && (<div className="flex justify-between text-sm text-dusk-600"><span>Acompte perçu</span><span>−{fmtAr(deposit)}</span></div>)}
           <div className="flex justify-between items-center pt-2 border-t">
             <span className="font-bold text-lg">Solde</span>
-            <span className="font-bold text-xl text-brand-700">{fmtAr(Math.max(0, solde))}</span>
+            <span className="font-bold text-xl text-emerald-700">{fmtAr(Math.max(0, solde))}</span>
           </div>
         </div>
 

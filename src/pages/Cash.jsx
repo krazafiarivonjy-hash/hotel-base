@@ -9,7 +9,7 @@ import { paymentsCol } from '../firestore/paths.js';
 import { fmtAr, fmtDateTime, today } from '../utils/format.js';
 
 const METHODS = { especes: 'Espèces', mvola: 'MVola', orange: 'Orange', cb: 'CB' };
-const SOURCES = { invoice: 'Facture chambre', restaurant: 'Resto cash' };
+const SOURCES = { invoice: 'Facture chambre', restaurant: 'Resto cash', acompte: 'Acompte résa' };
 
 export default function Cash() {
   const [payments, setPayments] = useState([]);
@@ -50,7 +50,7 @@ export default function Cash() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <StatCard label="Total jour" value={fmtAr(totals.total)} big />
+        <StatCard label="Total jour" value={fmtAr(totals.total)} emphasis />
         {Object.entries(METHODS).map(([k, v]) => (
           <StatCard key={k} label={v} value={fmtAr(totals.byMethod[k] || 0)} />
         ))}
@@ -69,7 +69,16 @@ export default function Cash() {
                 <td className="text-right font-semibold">{fmtAr(p.amount || 0)}</td>
               </tr>
             ))}
-            {visible.length === 0 && <tr><td colSpan="5" className="text-center text-ink-400 dark:text-ink-500 py-6">Aucun paiement sur cette période</td></tr>}
+            {visible.length === 0 && (
+              <tr>
+                <td colSpan="5" className="text-center text-ink-500 dark:text-ink-300 py-8">
+                  <div>Caisse vide ce jour.</div>
+                  <div className="text-xs text-ink-400 dark:text-ink-500 mt-1">
+                    Les acomptes, factures et cash resto atterrissent ici dès qu'ils sont encaissés.
+                  </div>
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
@@ -77,11 +86,11 @@ export default function Cash() {
   );
 }
 
-function StatCard({ label, value, big }) {
+function StatCard({ label, value, emphasis }) {
   return (
-    <div className={`card ${big ? 'bg-brand-50' : ''}`}>
+    <div className="card">
       <div className="text-xs text-ink-500 dark:text-ink-300">{label}</div>
-      <div className={`font-bold mt-1 ${big ? 'text-xl text-brand-700' : 'text-lg'}`}>{value}</div>
+      <div className={`font-bold mt-1 ${emphasis ? 'text-xl text-emerald-700 dark:text-emerald-300' : 'text-lg'}`}>{value}</div>
     </div>
   );
 }

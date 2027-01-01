@@ -10,11 +10,11 @@ import { paymentsCol, ordersCol } from '../firestore/paths.js';
 import { fmtAr, toISODate, addDays, today } from '../utils/format.js';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, CartesianGrid } from 'recharts';
 
-// Chart palette — drawn from the world (warm registre): ochre lamp + ink rust + three muted tints
-const SOURCE_COLORS = { invoice: '#c88a3e', restaurant: '#8f3a2a' };
-const SOURCE_LABELS = { invoice: 'Chambres', restaurant: 'Restaurant' };
+// Chart palette — mazava emerald (chambres) + mazava red (resto) + muted tints pour catégories.
+const SOURCE_COLORS = { invoice: '#00843d', restaurant: '#f9423a', acompte: '#006b31' };
+const SOURCE_LABELS = { invoice: 'Chambres', restaurant: 'Restaurant', acompte: 'Acomptes' };
 const CATEGORY_LABELS = { boisson: 'Boissons', entree: 'Entrées', plat: 'Plats', dessert: 'Desserts', autre: 'Autres' };
-const CATEGORY_COLORS = { boisson: '#5b6f8a', entree: '#4f7a5c', plat: '#c88a3e', dessert: '#8f3a2a', autre: '#8a7d68' };
+const CATEGORY_COLORS = { boisson: '#5b6f8a', entree: '#4f7a5c', plat: '#00843d', dessert: '#f9423a', autre: '#8a7d68' };
 
 const TOOLTIP_STYLE = {
   backgroundColor: '#fcf9f2',
@@ -40,6 +40,9 @@ export default function Reports() {
     return new Date(addDays(today(), -days + 1) + 'T00:00:00').getTime();
   }, [range]);
 
+  // Acompte + invoice → même bucket "Chambres" pour le CA jour (revenus d'hôtellerie).
+  const bucketOf = (src) => (src === 'acompte' ? 'invoice' : (src || 'invoice'));
+
   const { daily, bySource, totalCA } = useMemo(() => {
     const now = today();
     const days = range === '7d' ? 7 : range === '30d' ? 30 : 90;
@@ -52,12 +55,12 @@ export default function Reports() {
     }
     payments.filter((p) => (p.createdAt || 0) >= startTs).forEach((p) => {
       const d = toISODate(new Date(p.createdAt));
+      const bucket = bucketOf(p.source);
       if (byDay[d]) {
         byDay[d].total += p.amount || 0;
-        const src = p.source || 'invoice';
-        byDay[d][src] = (byDay[d][src] || 0) + (p.amount || 0);
+        byDay[d][bucket] = (byDay[d][bucket] || 0) + (p.amount || 0);
       }
-      bySrc[p.source || 'invoice'] = (bySrc[p.source || 'invoice'] || 0) + (p.amount || 0);
+      bySrc[bucket] = (bySrc[bucket] || 0) + (p.amount || 0);
       tot += p.amount || 0;
     });
     return {
@@ -100,8 +103,8 @@ export default function Reports() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <KpiCard label="CA total période" value={fmtAr(totalCA)} big />
-        <KpiCard label="CA chambres" value={fmtAr(bySource.find((x) => x.key === 'invoice')?.value || 0)} />
+        <KpiCard label="CA total période" value={fmtAr(totalCA)} emphasis />
+        <KpiCard label="CA chambres + acomptes" value={fmtAr(bySource.find((x) => x.key === 'invoice')?.value || 0)} />
         <KpiCard label="CA restaurant (payé)" value={fmtAr(bySource.find((x) => x.key === 'restaurant')?.value || 0)} />
         <KpiCard label="CA resto (brut commandes)" value={fmtAr(restoDetail.totalResto)} hint="inclut notes chambre" />
       </div>
@@ -114,7 +117,7 @@ export default function Reports() {
               <CartesianGrid vertical={false} stroke="rgba(203, 192, 170, 0.4)" strokeDasharray="0" />
               <XAxis dataKey="date" tick={AXIS_TICK} tickLine={false} axisLine={{ stroke: 'rgba(203, 192, 170, 0.6)' }} />
               <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} tickFormatter={(v) => v >= 1000 ? `${v / 1000}k` : v} />
-              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'rgba(200, 138, 62, 0.08)' }} formatter={(v) => fmtAr(v)} />
+              <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'rgba(0, 132, 61, 0.08)' }} formatter={(v) => fmtAr(v)} />
               <Legend wrapperStyle={{ fontSize: 12, color: '#8a7d68' }} iconType="circle" iconSize={8} />
               <Bar dataKey="invoice" stackId="a" fill={SOURCE_COLORS.invoice} name="Chambres" radius={[3, 3, 0, 0]} />
               <Bar dataKey="restaurant" stackId="a" fill={SOURCE_COLORS.restaurant} name="Resto payé" radius={[3, 3, 0, 0]} />
@@ -127,7 +130,7 @@ export default function Reports() {
         <div className="card">
           <h2 className="text-sm font-semibold text-ink-700 dark:text-paper-100 mb-2">Répartition CA (payé)</h2>
           {bySource.every((x) => x.value === 0) ? (
-            <EmptyChart msg="Aucun encaissement sur la période" />
+            <EmptyChart msg="Aucun encaissement sur la période" hint="Élargis la période ou encaisse une facture." />
           ) : (
             <div style={{ width: '100%', height: 240 }}>
               <ResponsiveContainer>
@@ -145,7 +148,7 @@ export default function Reports() {
         <div className="card">
           <h2 className="text-sm font-semibold text-ink-700 dark:text-paper-100 mb-2">Restaurant — ventes par catégorie</h2>
           {restoDetail.catData.length === 0 ? (
-            <EmptyChart msg="Aucune commande restaurant sur la période" />
+            <EmptyChart msg="Aucune commande restaurant sur la période" hint="Ouvre Resto → Commande pour en saisir une." />
           ) : (
             <>
               <div style={{ width: '100%', height: 200 }}>
@@ -174,7 +177,7 @@ export default function Reports() {
       <div className="card">
         <h2 className="text-sm font-semibold text-ink-700 dark:text-paper-100 mb-2">Top articles restaurant</h2>
         {restoDetail.top.length === 0 ? (
-          <EmptyChart msg="Aucune donnée" />
+          <EmptyChart msg="Aucune donnée sur cette période" hint="Les articles apparaissent dès la première commande." />
         ) : (
           <table className="table">
             <thead><tr><th>#</th><th>Article</th><th>Catégorie</th><th className="text-right">Quantité</th><th className="text-right">CA</th></tr></thead>
@@ -183,7 +186,7 @@ export default function Reports() {
                 <tr key={a.name}>
                   <td className="text-ink-400 dark:text-ink-500">{i + 1}</td>
                   <td className="font-medium">{a.name}</td>
-                  <td><span className="text-xs px-2 py-0.5 rounded" style={{ background: (CATEGORY_COLORS[a.category] || '#64748b') + '22', color: CATEGORY_COLORS[a.category] || '#64748b' }}>{CATEGORY_LABELS[a.category] || a.category}</span></td>
+                  <td><span className="text-xs px-2 py-0.5 rounded" style={{ background: (CATEGORY_COLORS[a.category] || '#8a7d68') + '22', color: CATEGORY_COLORS[a.category] || '#8a7d68' }}>{CATEGORY_LABELS[a.category] || a.category}</span></td>
                   <td className="text-right">{a.qty}</td>
                   <td className="text-right font-semibold">{fmtAr(a.revenue)}</td>
                 </tr>
@@ -196,16 +199,21 @@ export default function Reports() {
   );
 }
 
-function KpiCard({ label, value, big, hint }) {
+function KpiCard({ label, value, emphasis, hint }) {
   return (
-    <div className={`card ${big ? 'bg-brand-50' : ''}`}>
+    <div className="card">
       <div className="text-xs text-ink-500 dark:text-ink-300">{label}</div>
-      <div className={`font-bold mt-1 ${big ? 'text-xl text-brand-700' : 'text-lg'}`}>{value}</div>
+      <div className={`font-bold mt-1 ${emphasis ? 'text-xl text-emerald-700 dark:text-emerald-300' : 'text-lg'}`}>{value}</div>
       {hint && <div className="text-[10px] text-ink-400 dark:text-ink-500 mt-1">{hint}</div>}
     </div>
   );
 }
 
-function EmptyChart({ msg }) {
-  return <div className="h-40 flex items-center justify-center text-sm text-ink-400 dark:text-ink-500">{msg}</div>;
+function EmptyChart({ msg, hint }) {
+  return (
+    <div className="h-40 flex flex-col items-center justify-center text-center gap-1">
+      <div className="text-sm text-ink-500 dark:text-ink-300">{msg}</div>
+      {hint && <div className="text-[11px] text-ink-400 dark:text-ink-500">{hint}</div>}
+    </div>
+  );
 }

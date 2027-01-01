@@ -1,4 +1,5 @@
-﻿// Stock — articles restaurant/bar + fournisseurs + mouvements (entrée achat / sortie vente / ajustement inventaire) + alertes seuil bas.
+﻿// DÉSACTIVÉ 2027-01-02 — retiré du NAV.
+// Stock — articles restaurant/bar + fournisseurs + mouvements (entrée achat / sortie vente / ajustement inventaire) + alertes seuil bas.
 // Dépendances : firestore/paths (stockItemsCol, stockMovesCol, suppliersCol), components/Modal.
 // Détacher : retirer 'stock' de Layout+App. Autonome (pas lié au module Menu resto — les prix de vente restent dans menu_items).
 // Étendre : lier stock_items ↔ menu_items (recette : 1 pizza = 200g farine), rapports valorisation stock, alertes push.
@@ -31,16 +32,16 @@ export default function Stock() {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h1 className="display text-2xl md:text-3xl font-medium text-ink-900 dark:text-paper-50">Stock resto</h1>
-        <div className="flex gap-1 bg-paper-200/60 dark:bg-ink-700 p-1 rounded-lg">
-          <button onClick={() => setTab('items')} className={`px-3 py-1 rounded ${tab === 'items' ? 'bg-white shadow' : ''}`}>Articles</button>
-          <button onClick={() => setTab('moves')} className={`px-3 py-1 rounded ${tab === 'moves' ? 'bg-white shadow' : ''}`}>Mouvements</button>
-          <button onClick={() => setTab('suppliers')} className={`px-3 py-1 rounded ${tab === 'suppliers' ? 'bg-white shadow' : ''}`}>Fournisseurs</button>
+        <div className="flex gap-1 bg-paper-200/60 dark:bg-ink-700 p-1 rounded-lg" role="tablist" aria-label="Sections stock">
+          <TabBtn active={tab === 'items'} onClick={() => setTab('items')}>Articles</TabBtn>
+          <TabBtn active={tab === 'moves'} onClick={() => setTab('moves')}>Mouvements</TabBtn>
+          <TabBtn active={tab === 'suppliers'} onClick={() => setTab('suppliers')}>Fournisseurs</TabBtn>
         </div>
       </div>
 
       {alerts.length > 0 && (
-        <div className="card bg-red-50 border-red-200">
-          <div className="flex items-center gap-2 text-red-700 font-semibold mb-2"><AlertTriangle size={18} />Alerte stock bas ({alerts.length})</div>
+        <div className="card border-red-200 dark:border-red-900/40" style={{ backgroundColor: 'rgba(249, 66, 58, 0.06)' }}>
+          <div className="flex items-center gap-2 text-red-700 dark:text-red-400 font-semibold mb-2"><AlertTriangle size={18} />Alerte stock bas ({alerts.length})</div>
           <ul className="text-sm space-y-1">
             {alerts.map((i) => <li key={i.id}>{i.name} — <strong>{i.currentQty}</strong> {i.unit} (seuil {i.minQty})</li>)}
           </ul>
@@ -51,6 +52,20 @@ export default function Stock() {
       {tab === 'moves' && <MovesTab moves={moves} items={items} />}
       {tab === 'suppliers' && <SuppliersTab suppliers={suppliers} />}
     </div>
+  );
+}
+
+function TabBtn({ active, onClick, children }) {
+  return (
+    <button
+      onClick={onClick}
+      role="tab"
+      aria-selected={active}
+      className={`px-3 py-1 rounded text-sm transition-colors ${active
+        ? 'bg-paper-50 dark:bg-ink-800 text-ink-900 dark:text-paper-50 font-medium'
+        : 'text-ink-500 dark:text-ink-300 hover:text-ink-900 dark:hover:text-paper-50'}`}>
+      {children}
+    </button>
   );
 }
 
@@ -113,7 +128,7 @@ function ItemsTab({ items, suppliers }) {
                   <td className="text-ink-500 dark:text-ink-300">{sup?.name || '—'}</td>
                   <td className="text-right">
                     <button onClick={() => { setMoveOpen(i); setMoveForm({ type: 'in', qty: 0, notes: '' }); }} className="btn-ghost text-sage-600"><TrendingUp size={14} /></button>
-                    <button onClick={() => { setMoveOpen(i); setMoveForm({ type: 'out', qty: 0, notes: '' }); }} className="btn-ghost text-orange-600"><TrendingDown size={14} /></button>
+                    <button onClick={() => { setMoveOpen(i); setMoveForm({ type: 'out', qty: 0, notes: '' }); }} className="btn-ghost text-red-600"><TrendingDown size={14} /></button>
                     <button onClick={() => { setEdit(i); setForm({ ...ITEM_BLANK, ...i }); setOpen(true); }} className="btn-ghost"><Pencil size={14} /></button>
                     <button onClick={() => del(i)} className="btn-ghost text-red-600"><Trash2 size={14} /></button>
                   </td>

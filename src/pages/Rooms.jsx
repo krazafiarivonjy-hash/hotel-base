@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { addDoc, deleteDoc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { roomsCol, roomDoc } from '../firestore/paths.js';
-import { fmtAr } from '../utils/format.js';
+import { fmtAr, pl } from '../utils/format.js';
 import Modal from '../components/Modal.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
 import { useConfirm } from '../components/ConfirmDialog.jsx';
@@ -14,11 +14,11 @@ import { Plus, Pencil, Trash2, CheckCircle, Sparkles, Wrench, BedDouble } from '
 const BLANK = { number: '', type: 'standard', capacity: 2, pricePerNight: 0, status: 'available', zone: '' };
 
 const STATUSES = {
-  available:   { label: 'Libre',        short: 'libre',        dot: 'bg-sage-500', text: 'text-sage-600' },
-  occupied:    { label: 'Occupée',      short: 'occupée',      dot: 'bg-lamp-500', text: 'text-lamp-600' },
-  cleaning:    { label: 'À nettoyer',   short: 'à nettoyer',   dot: 'bg-red-300',  text: 'text-red-500' },
-  inspecting:  { label: 'À inspecter',  short: 'à inspecter',  dot: 'bg-dusk-500', text: 'text-dusk-600' },
-  maintenance: { label: 'Maintenance',  short: 'maintenance',  dot: 'bg-red-600',  text: 'text-red-700' }
+  available:   { label: 'Libre',        short: 'libre',        dot: 'bg-sage-500',    text: 'text-sage-600' },
+  occupied:    { label: 'Occupée',      short: 'occupée',      dot: 'bg-emerald-500', text: 'text-emerald-600' },
+  cleaning:    { label: 'À nettoyer',   short: 'à nettoyer',   dot: 'bg-red-300',     text: 'text-red-500' },
+  inspecting:  { label: 'À inspecter',  short: 'à inspecter',  dot: 'bg-dusk-500',    text: 'text-dusk-600' },
+  maintenance: { label: 'Maintenance',  short: 'maintenance',  dot: 'bg-red-600',     text: 'text-red-700' }
 };
 
 export default function Rooms() {
@@ -102,10 +102,8 @@ export default function Rooms() {
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
           <h1 className="display text-2xl md:text-3xl text-ink-900 dark:text-paper-50 font-medium">Chambres</h1>
-          <div className="text-xs text-ink-500 dark:text-ink-300 mt-1">
-            <span className="tabular-nums">{counts.total}</span> chambres ·{' '}
-            <span className="tabular-nums">{counts.available}</span> libres ·{' '}
-            <span className="tabular-nums">{counts.occupied}</span> occupées
+          <div className="text-xs text-ink-500 dark:text-ink-300 mt-1 tabular-nums">
+            {pl(counts.total, 'chambre')} · {counts.available} {counts.available === 1 ? 'libre' : 'libres'} · {counts.occupied} {counts.occupied === 1 ? 'occupée' : 'occupées'}
           </div>
         </div>
         <button onClick={openNew} className="btn-primary">
@@ -169,7 +167,7 @@ function KeyTag({ r, openEdit, setStatus, del }) {
         aria-haspopup="menu"
         aria-label={`Chambre ${r.number} · ${s.label}`}
         className={`w-full surface card-hover p-3 aspect-[4/5] flex flex-col justify-between text-left press-scale
-          ${menu ? 'ring-1 ring-lamp-500 ring-offset-2 ring-offset-paper-100 dark:ring-offset-ink-900' : ''}`}>
+          ${menu ? 'ring-1 ring-emerald-500 ring-offset-2 ring-offset-paper-100 dark:ring-offset-ink-900' : ''}`}>
         <div className="flex items-start justify-between">
           <div className="display text-2xl md:text-3xl leading-none text-ink-900 dark:text-paper-50">
             {r.number || '—'}
@@ -191,7 +189,7 @@ function KeyTag({ r, openEdit, setStatus, del }) {
             <div className="px-3 py-2 border-b border-ink-200/50 dark:border-ink-700 mb-1">
               <div className="text-[10px] uppercase tracking-wide text-ink-400 dark:text-ink-500">Chambre</div>
               <div className="display text-lg text-ink-900 dark:text-paper-50">{r.number}</div>
-              <div className="text-[11px] text-ink-500 dark:text-ink-300 capitalize">{r.type} · {r.capacity} pers.</div>
+              <div className="text-[11px] text-ink-500 dark:text-ink-300 capitalize">{r.type} · {pl(Number(r.capacity) || 0, 'pers.', 'pers.')}</div>
             </div>
             {r.status === 'cleaning' && (
               <MenuBtn icon={Sparkles} onClick={() => { setStatus(r, 'inspecting'); setMenu(false); }}>Nettoyée — à inspecter</MenuBtn>

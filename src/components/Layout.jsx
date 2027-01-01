@@ -3,8 +3,9 @@
 
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import { BedDouble, CalendarRange, Receipt, UtensilsCrossed, Wallet, BarChart3, Users, Package, UserCog, Wrench, LogOut, Home, Menu, X, Moon, Sun } from 'lucide-react';
+import { BedDouble, CalendarRange, Receipt, UtensilsCrossed, Wallet, BarChart3, Users, UserCog, Wrench, LogOut, Home, Menu, X, Moon, Sun } from 'lucide-react';
 
+// Stock resto désactivé 2027-01-02 — fichier conservé, entrée retirée du NAV.
 const NAV = [
   { key: 'dashboard', label: 'Accueil', icon: Home, group: 'main' },
   { key: 'rooms', label: 'Chambres', icon: BedDouble, group: 'main' },
@@ -13,7 +14,6 @@ const NAV = [
   { key: 'restaurant', label: 'Resto', icon: UtensilsCrossed, group: 'main' },
   { key: 'cash', label: 'Caisse', icon: Wallet, group: 'gestion' },
   { key: 'reports', label: 'Rapports', icon: BarChart3, group: 'gestion' },
-  { key: 'stock', label: 'Stock', icon: Package, group: 'gestion' },
   { key: 'personnel', label: 'Personnel', icon: UserCog, group: 'gestion' },
   { key: 'maintenance', label: 'Maintenance', icon: Wrench, group: 'gestion' },
   { key: 'users', label: 'Utilisateurs', icon: Users, group: 'admin' }
@@ -65,7 +65,7 @@ export default function Layout({ page, setPage, children }) {
                 <span className="opacity-40">·</span>
                 <span className="capitalize">{role}</span>
               </div>
-              <button onClick={toggleDark} className="p-2 press-scale text-ink-500 dark:text-ink-300 hover:text-lamp-600 dark:hover:text-lamp-300" aria-label={dark ? 'Mode clair' : 'Mode sombre'}>
+              <button onClick={toggleDark} className="p-2 press-scale text-ink-500 dark:text-ink-300 hover:text-emerald-600 dark:hover:text-emerald-300" aria-label={dark ? 'Mode clair' : 'Mode sombre'}>
                 {dark ? <Sun size={17} /> : <Moon size={17} />}
               </button>
               <button onClick={logout} className="p-2 press-scale text-ink-500 dark:text-ink-300 hover:text-red-600" aria-label="Déconnexion">
@@ -90,7 +90,7 @@ export default function Layout({ page, setPage, children }) {
                   <span>{tab.label}</span>
                   {active && (
                     <span
-                      className="absolute left-1/2 bottom-0.5 w-1 h-1 rounded-full bg-lamp-500 animate-underline deco"
+                      className="absolute left-1/2 bottom-0.5 w-1 h-1 rounded-full bg-emerald-500 animate-underline deco"
                       style={{ transform: 'translateX(-50%)' }}
                       aria-hidden="true"
                     />
@@ -144,7 +144,7 @@ export default function Layout({ page, setPage, children }) {
               <span className="text-[10px] mt-0.5 font-medium">{n.label}</span>
               {active && (
                 <span
-                  className="absolute top-1 left-1/2 w-1 h-1 rounded-full bg-lamp-500 animate-underline deco"
+                  className="absolute top-1 left-1/2 w-1 h-1 rounded-full bg-emerald-500 animate-underline deco"
                   style={{ transform: 'translateX(-50%)' }}
                   aria-hidden="true"
                 />

@@ -24,13 +24,27 @@ export default function Restaurant() {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h1 className="display text-2xl md:text-3xl font-medium text-ink-900 dark:text-paper-50">Restaurant</h1>
-        <div className="flex gap-1 bg-paper-200/60 dark:bg-ink-700 p-1 rounded-lg">
-          <button onClick={() => setTab('order')} className={`px-3 py-1 rounded ${tab === 'order' ? 'bg-white shadow' : ''}`}>Commande</button>
-          <button onClick={() => setTab('menu')} className={`px-3 py-1 rounded ${tab === 'menu' ? 'bg-white shadow' : ''}`}>Menu</button>
+        <div className="flex gap-1 bg-paper-200/60 dark:bg-ink-700 p-1 rounded-lg" role="tablist" aria-label="Sections restaurant">
+          <TabBtn active={tab === 'order'} onClick={() => setTab('order')}>Commande</TabBtn>
+          <TabBtn active={tab === 'menu'} onClick={() => setTab('menu')}>Menu</TabBtn>
         </div>
       </div>
       {tab === 'menu' ? <MenuTab items={items} /> : <OrderTab items={items} />}
     </div>
+  );
+}
+
+function TabBtn({ active, onClick, children }) {
+  return (
+    <button
+      onClick={onClick}
+      role="tab"
+      aria-selected={active}
+      className={`px-3 py-1 rounded text-sm transition-colors ${active
+        ? 'bg-paper-50 dark:bg-ink-800 text-ink-900 dark:text-paper-50 font-medium'
+        : 'text-ink-500 dark:text-ink-300 hover:text-ink-900 dark:hover:text-paper-50'}`}>
+      {children}
+    </button>
   );
 }
 
@@ -80,7 +94,14 @@ function MenuTab({ items }) {
           </div>
         </section>
       ))}
-      {items.length === 0 && <div className="text-ink-500 dark:text-ink-300">Aucun article. Ajoute ton menu.</div>}
+      {items.length === 0 && (
+        <div className="card text-center py-10">
+          <div className="text-ink-700 dark:text-paper-100">Carte vide.</div>
+          <div className="text-sm text-ink-500 dark:text-ink-300 mt-1">
+            Ajoute un premier article — les clients pourront commander depuis l'onglet Commande.
+          </div>
+        </div>
+      )}
 
       <Modal open={open} onClose={() => setOpen(false)} title={edit ? 'Modifier article' : 'Nouvel article'}>
         <form onSubmit={save} className="space-y-3">
@@ -148,7 +169,7 @@ function OrderTab({ items }) {
             <div className="text-sm font-semibold text-ink-500 dark:text-ink-300 mb-1">{label}</div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {group.map((it) => (
-                <button key={it.id} onClick={() => add(it)} className="card text-left hover:bg-brand-50 active:scale-95 transition">
+                <button key={it.id} onClick={() => add(it)} className="card text-left card-hover press-scale">
                   <div className="font-medium text-sm">{it.name}</div>
                   <div className="text-xs text-ink-500 dark:text-ink-300 mt-1">{fmtAr(it.price)}</div>
                 </button>
@@ -156,12 +177,23 @@ function OrderTab({ items }) {
             </div>
           </section>
         ))}
-        {items.length === 0 && <div className="text-ink-500 dark:text-ink-300">Menu vide. Onglet "Menu" pour ajouter.</div>}
+        {items.length === 0 && (
+          <div className="card text-center py-10">
+            <div className="text-ink-700 dark:text-paper-100">Menu vide.</div>
+            <div className="text-sm text-ink-500 dark:text-ink-300 mt-1">
+              Ouvre l'onglet Menu pour ajouter les articles à la carte.
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="card space-y-3 lg:sticky lg:top-4 h-fit">
         <div className="flex items-center gap-2 font-semibold"><ShoppingCart size={18} />Panier</div>
-        {cart.length === 0 && <div className="text-sm text-ink-400 dark:text-ink-500">Vide</div>}
+        {cart.length === 0 && (
+          <div className="text-sm text-ink-500 dark:text-ink-300">
+            Tape sur un article pour l'ajouter.
+          </div>
+        )}
         {cart.map((x) => (
           <div key={x.id} className="flex items-center justify-between text-sm">
             <span className="flex-1 truncate">{x.name}</span>

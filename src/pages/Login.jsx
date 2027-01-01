@@ -1,5 +1,5 @@
 // Login — single paper surface, serif wordmark, no hero gradient.
-// Reception front desk in the half-light: warm paper field + lamp-glow in corner.
+// Reception front desk in the half-light: warm paper field + emerald glow in corner.
 
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
@@ -25,7 +25,7 @@ export default function Login() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 -right-40 w-[560px] h-[560px] rounded-full opacity-60 dark:opacity-40"
-        style={{ background: 'radial-gradient(circle at center, rgba(200,138,62,0.35) 0%, rgba(200,138,62,0.08) 40%, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle at center, rgba(0,132,61,0.28) 0%, rgba(0,132,61,0.07) 40%, transparent 70%)' }}
       />
       <div aria-hidden="true" className="absolute inset-0 grain-paper opacity-60 pointer-events-none" />
 

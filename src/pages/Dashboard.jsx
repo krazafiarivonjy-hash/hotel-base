@@ -3,41 +3,14 @@
 // 0 chambres → empty state qui nomme la prochaine étape.
 
 import { useEffect, useState } from 'react';
-import { addDoc, getDocs, onSnapshot, query, where } from 'firebase/firestore';
+import { onSnapshot, query, where } from 'firebase/firestore';
 import { roomsCol, reservationsCol, paymentsCol } from '../firestore/paths.js';
-import { today, fmtAr } from '../utils/format.js';
+import { today, fmtAr, pl } from '../utils/format.js';
 import { BedDouble } from 'lucide-react';
-
-let seedRunning = false;
-function seedDemo(existingCount) {
-  if (!window.location.search.includes('seed')) return;
-  if (existingCount > 0) return;
-  if (seedRunning) return;
-  seedRunning = true;
-  const rooms = [
-    { number: '101', type: 'standard', capacity: 2, pricePerNight: 80000, status: 'available', zone: 'RDC', _occ: null },
-    { number: '102', type: 'standard', capacity: 2, pricePerNight: 80000, status: 'occupied', zone: 'RDC', _occ: 'Rakoto' },
-    { number: '103', type: 'double', capacity: 2, pricePerNight: 95000, status: 'cleaning', zone: 'RDC', _occ: null },
-    { number: '104', type: 'standard', capacity: 2, pricePerNight: 80000, status: 'available', zone: 'RDC', _occ: null },
-    { number: '201', type: 'suite', capacity: 3, pricePerNight: 150000, status: 'occupied', zone: '1er étage', _occ: 'Hanitra' },
-    { number: '202', type: 'double', capacity: 2, pricePerNight: 95000, status: 'available', zone: '1er étage', _occ: null },
-    { number: '203', type: 'double', capacity: 2, pricePerNight: 95000, status: 'inspecting', zone: '1er étage', _occ: null },
-    { number: '204', type: 'suite', capacity: 3, pricePerNight: 150000, status: 'maintenance', zone: '1er étage', _occ: null },
-    { number: 'B1', type: 'familiale', capacity: 4, pricePerNight: 180000, status: 'occupied', zone: 'Bungalow', _occ: 'Solofo' },
-    { number: 'B2', type: 'familiale', capacity: 4, pricePerNight: 180000, status: 'available', zone: 'Bungalow', _occ: null }
-  ];
-  rooms.forEach((r) => {
-    const { _occ, ...doc } = r;
-    const ref = addDoc(roomsCol(), { ...doc, createdAt: Date.now() });
-    if (_occ) {
-      ref.then((docRef) => addDoc(reservationsCol(), { roomId: docRef.id, guestName: _occ, status: 'checked_in', checkIn: new Date().toISOString().slice(0, 10), pricePerNight: r.pricePerNight }));
-    }
-  });
-}
 
 const STATUS_DOT = {
   available: 'bg-sage-500',
-  occupied: 'bg-lamp-500',
+  occupied: 'bg-emerald-500',
   cleaning: 'bg-red-300',
   inspecting: 'bg-dusk-500',
   maintenance: 'bg-red-600'
@@ -60,7 +33,6 @@ export default function Dashboard({ setPage }) {
     const list = s.docs.map((d) => ({ id: d.id, ...d.data() }));
     list.sort((a, b) => (a.number || '').localeCompare(b.number || '', undefined, { numeric: true }));
     setRooms(list);
-    seedDemo(list.length);
   }), []);
 
   useEffect(() => onSnapshot(
@@ -112,8 +84,8 @@ export default function Dashboard({ setPage }) {
       <section>
         <header className="flex items-baseline justify-between mb-4">
           <h1 className="display text-2xl md:text-3xl text-ink-900 dark:text-paper-50 font-medium">Tableau de clefs</h1>
-          <div className="text-xs text-ink-500 dark:text-ink-300">
-            <span className="tabular-nums">{rooms.length}</span> chambres
+          <div className="text-xs text-ink-500 dark:text-ink-300 tabular-nums">
+            {pl(rooms.length, 'chambre')}
           </div>
         </header>
         <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 gap-3">

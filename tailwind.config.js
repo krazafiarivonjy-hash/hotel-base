@@ -10,14 +10,12 @@ export default {
         mono: ['IBM Plex Mono', 'ui-monospace', 'monospace']
       },
       colors: {
-        // Paper — warm cream surfaces (light mode)
         paper: {
           50: '#fcf9f2',
           100: '#f6f1e8',
           200: '#ede3cf',
           300: '#ddceac'
         },
-        // Ink — warm charcoal (dark mode + text)
         ink: {
           100: '#e2d9c4',
           200: '#cbc0aa',
@@ -30,62 +28,51 @@ export default {
           900: '#1a1612',
           950: '#100d0a'
         },
-        // Lamp — signature ochre accent (ex-emerald role)
+        // Mazava emerald — primaire vif hérité de l'identité Mazava
         emerald: {
-          50: '#fbf3e3',
-          100: '#f4e4c0',
-          200: '#e9c77f',
-          300: '#dda94a',
-          400: '#d09430',
-          500: '#c88a3e',
-          600: '#b07429',
-          700: '#8a5a1f',
-          800: '#64421a',
-          900: '#3f2a12',
-          950: '#221506'
+          50:  '#e6f7ee',
+          100: '#c3ebd4',
+          200: '#8ed8ac',
+          300: '#54c382',
+          400: '#20b061',
+          500: '#00a853',
+          600: '#00843d',
+          700: '#006b31',
+          800: '#004f23',
+          900: '#003317',
+          950: '#001d0c'
         },
-        lamp: {
-          50: '#fbf3e3',
-          100: '#f4e4c0',
-          300: '#dda94a',
-          500: '#c88a3e',
-          600: '#b07429',
-          700: '#8a5a1f'
-        },
-        // Brand alias — map to ochre for legacy class usage
         brand: {
-          50: '#fbf3e3',
-          100: '#f4e4c0',
-          500: '#c88a3e',
-          600: '#b07429',
-          700: '#8a5a1f'
+          50:  '#e6f7ee',
+          100: '#c3ebd4',
+          500: '#00a853',
+          600: '#00843d',
+          700: '#006b31'
         },
-        // Rust — danger (ex-red role) — keeps red perception, drops neon
+        // Mazava red — danger + accent orange-rouge
         red: {
-          50: '#fbeeeb',
-          100: '#f4d6cf',
-          200: '#e8aa9d',
-          300: '#d97c69',
-          400: '#c45c47',
-          500: '#a84332',
-          600: '#8f3a2a',
-          700: '#702d21',
-          800: '#53211a',
-          900: '#361712',
-          950: '#1d0a07'
+          50:  '#fef0ef',
+          100: '#fddad8',
+          200: '#fbb4af',
+          300: '#f87f77',
+          400: '#fb5d54',
+          500: '#f9423a',
+          600: '#e02820',
+          700: '#b31f19',
+          800: '#8a1813',
+          900: '#5c100d',
+          950: '#330806'
         },
-        // Sage — status "libre" (warm green, reads on paper)
         sage: {
-          50: '#eff3ee',
+          50:  '#eff3ee',
           100: '#d9e2d5',
           300: '#97b194',
           500: '#4f7a5c',
           600: '#3c5f46',
           700: '#2e4a37'
         },
-        // Dusk — status "à inspecter" (ink blue-grey)
         dusk: {
-          50: '#eef0f4',
+          50:  '#eef0f4',
           100: '#d7dde6',
           300: '#8a9aaf',
           500: '#5b6f8a',

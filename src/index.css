@@ -37,7 +37,7 @@
   p { text-wrap: pretty; }
 
   /* Selection tint to palette */
-  ::selection { background: rgba(200, 138, 62, 0.25); color: inherit; }
+  ::selection { background: rgba(0, 132, 61, 0.22); color: inherit; }
 }
 
 @layer components {
@@ -50,7 +50,7 @@
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
   .btn-primary {
-    @apply btn bg-lamp-500 text-paper-50 active:bg-lamp-700;
+    @apply btn bg-emerald-600 text-paper-50 active:bg-emerald-700;
   }
   .btn-ghost {
     @apply btn bg-transparent border border-ink-200 dark:border-ink-700 text-ink-700 dark:text-paper-100;
@@ -65,12 +65,12 @@
 
   /* Hover only where hover truly exists (prevents tap-stuck on mobile) */
   @media (hover: hover) and (pointer: fine) {
-    .btn-primary:hover { background-color: #b07429; }
+    .btn-primary:hover { background-color: #006b31; }
     .btn-ghost:hover { background-color: rgba(237, 227, 207, 0.4); }
-    .btn-danger:hover { background-color: #702d21; }
-    .btn-text:hover { color: #b07429; }
+    .btn-danger:hover { background-color: #b31f19; }
+    .btn-text:hover { color: #00843d; }
     html.dark .btn-ghost:hover { background-color: rgba(50, 43, 34, 0.5); }
-    html.dark .btn-text:hover { color: #dda94a; }
+    html.dark .btn-text:hover { color: #64d4a6; }
   }
 
   /* Optical icon nudge — icon side of button gets 2px less padding */
@@ -97,11 +97,26 @@
     .input { font-size: 14px; }
   }
   .input:focus {
-    border-color: #c88a3e;
-    box-shadow: 0 0 0 3px rgba(200, 138, 62, 0.18);
+    border-color: #00843d;
+    box-shadow: 0 0 0 3px rgba(0, 132, 61, 0.18);
   }
   .label {
     @apply block text-xs font-medium text-ink-500 dark:text-ink-300 mb-1;
+  }
+
+  /* Select — strip native chevron, paint an ink one. Keep native popup. */
+  select.input {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6054' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px;
+    padding-right: 32px;
+  }
+  html.dark select.input {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a89a82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
   }
 
   /* Tables — ledger rule lines */
@@ -297,12 +312,12 @@ input[type="number"] { -moz-appearance: textfield; }
 /* --- Focus ring ---
  * 2 px lamp against paper / 3:1 contrast, 2 px offset, never removed. */
 :focus-visible {
-  outline: 2px solid #c88a3e;
+  outline: 2px solid #00843d;
   outline-offset: 2px;
   border-radius: 4px;
 }
 html.dark :focus-visible {
-  outline-color: #dda94a;
+  outline-color: #64d4a6;
 }
 /* Inputs handle their own focus via border + glow — suppress outer ring */
 .input:focus-visible { outline: none; }

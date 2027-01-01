@@ -13,7 +13,11 @@ import { useConfirm } from '../components/ConfirmDialog.jsx';
 import { Plus, CheckCircle, Trash2, AlertTriangle } from 'lucide-react';
 
 const BLANK = { location: '', roomId: '', issue: '', priority: 'normale', cost: 0 };
-const PRIORITIES = { basse: 'bg-paper-200/60 dark:bg-ink-700 text-ink-700 dark:text-paper-100', normale: 'text-lamp-600', haute: 'bg-red-100 text-red-700' };
+const PRIORITIES = {
+  basse:   'bg-paper-200/60 dark:bg-ink-700 text-ink-700 dark:text-paper-100',
+  normale: 'text-emerald-600 dark:text-emerald-300',
+  haute:   'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'
+};
 
 export default function Maintenance() {
   const [logs, setLogs] = useState([]);
@@ -80,7 +84,7 @@ export default function Maintenance() {
               <div className="flex items-start justify-between flex-wrap gap-2">
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle size={16} className="text-lamp-600" />
+                    <AlertTriangle size={16} className="text-emerald-600 dark:text-emerald-300" />
                     <span className="font-semibold">{room ? `Chambre N° ${room.number}` : (log.location || 'Lieu commun')}</span>
                     <span className={`text-xs px-2 py-0.5 rounded ${prioCls}`}>{log.priority}</span>
                     {log.status === 'resolved' && <span className="text-xs text-sage-600 px-2 py-0.5 rounded">Résolu</span>}

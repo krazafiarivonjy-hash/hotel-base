@@ -2,8 +2,10 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { fmtAr, fmtDate } from './format.js';
 
-const brand = [37, 99, 235];
-const muted = [100, 116, 139];
+// Mazava palette — emerald 600 (#00843d) pour l'accent, ink 400 pour le muted, sage 600 pour "payée".
+const brand = [0, 132, 61];
+const muted = [138, 125, 104];
+const paidAccent = [60, 95, 70];
 
 function header(doc, title, subtitle) {
   doc.setFontSize(18);
@@ -76,9 +78,9 @@ export function invoicePdf(invoice, resa, lines, orders, roomLabel, deposit = 0)
 
   if (invoice.status === 'paid') {
     y += 10;
-    doc.setTextColor(22, 163, 74);
+    doc.setTextColor(...paidAccent);
     doc.setFontSize(12);
-    doc.text(`✓ Payée (${invoice.paymentMethod || ''}) le ${fmtDate(invoice.paidAt)}`, 14, y);
+    doc.text(`Payée (${invoice.paymentMethod || ''}) le ${fmtDate(invoice.paidAt)}`, 14, y);
   }
 
   doc.save(`facture-${invoice.guestName || 'client'}-${date}.pdf`);
